@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartSklad PRO</title>
+  <style>
+    body{
+      font-family:Segoe UI, Arial, sans-serif;
+      background:linear-gradient(120deg,#eef2f7,#dbe6f3);
+      padding:30px;
+    }
+    h1{color:#1f2d3d;margin-bottom:25px;}
+    h2,h3{color:#2c3e50;margin-bottom:10px}
+    #panel{display:none;max-width:1100px;margin:auto;}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:25px;}
+    .div1{background:#ffffff;padding:22px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,0.08);}
+    input,select{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ccd6e0;font-size:15px;}
+    input:focus,select:focus{outline:none;border-color:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,0.2);}
+    button{padding:12px;width:100%;background:#2ecc71;border:none;color:#fff;font-size:16px;border-radius:10px;cursor:pointer;margin-top:10px;}
+    button:hover{background:#27ae60}
+    .red{background:#e74c3c} .red:hover{background:#c0392b}
+    #login{max-width:420px;margin:80px auto;}
+    table{width:100%;border-collapse:collapse;margin-top:15px;}
+    th,td{border:1px solid #ccc;padding:8px;text-align:left;}
+    th{background:#2ecc71;color:#fff;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<h1>📦 SmartSklad PRO</h1>
+
+<!-- LOGIN -->
+<div class="div1" id="login">
+  <h2>🔐 Kirish</h2>
+  <input id="loginUser" placeholder="Login">
+  <input id="loginPass" type="password" placeholder="Parol">
+  <button onclick="kirish()">Kirish</button>
+</div>
+
+<!-- PANEL -->
+<div id="panel">
+  <div class="grid">
+    <div class="div1">
+      <h3>➕ Mahsulot qo‘shish</h3>
+      <input id="nom" placeholder="Mahsulot nomi">
+      <input id="narx" placeholder="Narxi (so‘m)">
+      <input id="kod" placeholder="Mahsulot kodi">
+      <button onclick="qoshish()">Saqlash</button>
+    </div>
+
+    <div class="div1">
+      <h3>🔍 Kod bilan qidirish</h3>
+      <input id="qidiruv" placeholder="Kod yozing" oninput="qidirish()">
+      <div id="chiqish" style="margin-top:10px;font-size:16px"></div>
+    </div>
+  </div>
+
+  <div class="div1">
+    <h3>📋 Barcha mahsulotlar</h3>
+    <table id="table">
+      <thead>
+        <tr><th>Nomi</th><th>Narxi</th><th>Kodi</th><th>O'chirish</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const USER='pro';
+const PASS='777';
+// LocalStorage'dagi mavjud mahsulotlarni olish yoki bo'sh massiv yaratish
+let mahsulotlar = JSON.parse(localStorage.getItem('mahsulotlar')) || [];
+
+function kirish(){
+  if(loginUser.value===USER && loginPass.value===PASS){
+    login.style.display='none'; panel.style.display='block';
+    showTable();
+  }else{alert('Login yoki parol xato');}
+}
+
+// Mahsulotlarni localStorage ga saqlash
+function saqlash(){
+  localStorage.setItem('mahsulotlar',JSON.stringify(mahsulotlar));
+  showTable();
+}
+
+function qoshish(){
+  if(nom.value==''||narx.value==''||kod.value==''){alert('To‘ldiring');return;}
+  mahsulotlar.push({nom:nom.value,narx:narx.value,kod:kod.value});
+  saqlash();
+  alert('Saqlandi ✅');
+  nom.value=narx.value=kod.value='';
+}
+
+function qidirish(){
+  let input = document.getElementById('qidiruv');
+  let chiqishDiv = document.getElementById('chiqish');
+  let t = mahsulotlar.find(m=>m.kod===input.value);
+  if(t){
+    chiqishDiv.innerHTML = `<b>${t.nom}</b><br>${t.narx} so‘m<br>Kod: ${t.kod}`;
+    input.style.backgroundColor = '#fff';
+  } else {
+    chiqishDiv.innerHTML = '';
+    input.style.backgroundColor = '#f8d7da'; // qizil fon
+  }
+}
+
+function showTable(){
+  let tbody = document.querySelector('#table tbody');
+  tbody.innerHTML='';
+  mahsulotlar.forEach((m,i)=>{
+    let tr = document.createElement('tr');
+    tr.innerHTML=`<td>${m.nom}</td><td>${m.narx}</td><td>${m.kod}</td><td><button class='red' onclick='ochir(${i})'>O'chirish</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function ochir(index){
+  mahsulotlar.splice(index,1);
+  saqlash();
+}
+
+// Sahifa yuklanganda avtomatik jadvalni yangilash
+window.onload = showTable;
+
+</script>
+
+</body>
+</html>
